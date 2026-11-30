@@ -190,7 +190,6 @@ with gr.Blocks(
                 lines=5,
                 placeholder="What would you like to learn today?\n\nExample: Explain machine learning in simple terms...",
                 label="Your Question",
-                show_copy_button=True
             )
 
             gr.HTML("""
