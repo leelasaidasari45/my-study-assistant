@@ -30,6 +30,7 @@ personalities = {
 
 # Study Assistant Function
 def study_assistant(question, persona):
+
     if not question or not question.strip():
         return "⚠️ Please enter a question before generating an answer."
 
@@ -52,148 +53,178 @@ def study_assistant(question, persona):
         return f"Something went wrong: {str(e)}"
 
 
-# Custom CSS
+# Clean and Simple CSS
 custom_css = """
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 .gradio-container {
     font-family: 'Inter', sans-serif !important;
-    background: #f5f7fc !important;
+    background: #f8fafc !important;
 }
 
-.main-wrap {
-    max-width: 1100px !important;
-    margin: auto !important;
+.main-container {
+    max-width: 900px !important;
+    margin: 0 auto !important;
+    padding: 30px 20px !important;
 }
 
-.hero {
+/* Header */
+.header {
     text-align: center;
-    padding: 45px 20px 30px;
-    background: linear-gradient(135deg, #312e81, #4f46e5, #7c3aed);
-    border-radius: 22px;
-    color: white;
-    margin-bottom: 25px;
-    box-shadow: 0 12px 35px rgba(79, 70, 229, 0.2);
+    padding: 30px 10px;
+    margin-bottom: 20px;
 }
 
-.hero h1 {
-    font-size: 38px !important;
+.header h1 {
+    font-size: 32px !important;
     font-weight: 800 !important;
+    color: #172554 !important;
     margin-bottom: 10px !important;
-    color: white !important;
 }
 
-.hero p {
-    font-size: 15px;
-    color: #e0e7ff;
-    margin: 0;
+.header p {
+    color: #64748b !important;
+    font-size: 15px !important;
+    margin: 0 !important;
 }
 
-.section-card {
-    background: white;
-    padding: 25px;
-    border-radius: 18px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.04);
-    margin-bottom: 18px;
+/* Main section */
+.main-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 25px !important;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04) !important;
+    margin-bottom: 20px !important;
 }
 
-.section-title {
-    font-size: 19px;
+/* Section headings */
+.section-heading {
+    color: #1e293b;
+    font-size: 17px;
     font-weight: 700;
-    color: #1e1b4b;
     margin-bottom: 15px;
 }
 
+/* Input */
 textarea {
-    border-radius: 12px !important;
-    border: 1px solid #dbe1ee !important;
-    font-size: 15px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    font-size: 14px !important;
 }
 
 textarea:focus {
-    border-color: #6366f1 !important;
-    box-shadow: 0 0 0 2px rgba(99,102,241,0.12) !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.10) !important;
 }
 
+/* Radio buttons */
+.gr-radio {
+    gap: 15px !important;
+}
+
+/* Generate button */
 .generate-btn {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+    background: #4f46e5 !important;
     color: white !important;
     border: none !important;
-    border-radius: 12px !important;
-    font-weight: 700 !important;
-    font-size: 16px !important;
-    min-height: 50px !important;
+    border-radius: 10px !important;
+    min-height: 48px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
     transition: 0.2s ease !important;
 }
 
 .generate-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(79,70,229,0.25);
+    background: #4338ca !important;
 }
 
+/* Clear button */
 .clear-btn {
-    border-radius: 12px !important;
+    border-radius: 10px !important;
     min-height: 45px !important;
 }
 
-.output-box textarea {
-    background: #fafbff !important;
-    line-height: 1.7 !important;
+/* Output */
+.output-box {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 18px !important;
+    min-height: 120px !important;
+    line-height: 1.8 !important;
 }
 
+/* Footer */
 .footer {
     text-align: center;
-    color: #8b90a0;
+    color: #94a3b8;
     font-size: 12px;
-    padding: 20px;
+    padding: 20px 0;
 }
 
+/* Labels */
 label {
     font-weight: 600 !important;
+    color: #334155 !important;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+    .main-container {
+        padding: 15px 10px !important;
+    }
+
+    .header h1 {
+        font-size: 25px !important;
+    }
+
+    .main-card {
+        padding: 17px !important;
+    }
 }
 """
 
 
-# Modern Gradio UI
+# Gradio UI
 with gr.Blocks(
     theme=gr.themes.Soft(
         primary_hue="indigo",
-        secondary_hue="violet",
-        neutral_hue="slate",
-        radius_size="lg"
+        secondary_hue="slate",
+        neutral_hue="slate"
     ),
     css=custom_css,
     title="Study Assistant AI"
 ) as demo:
 
-    with gr.Column(elem_classes=["main-wrap"]):
+    with gr.Column(elem_classes=["main-container"]):
 
-        # Hero Section
+        # Header
         gr.HTML("""
-        <div class="hero">
+        <div class="header">
             <h1>🎓 Study Assistant AI</h1>
-            <p>Your personal AI learning companion. Learn smarter, understand better.</p>
+            <p>Your personal AI learning companion. Learn smarter and understand better.</p>
         </div>
         """)
 
         # Question Section
-        with gr.Group(elem_classes=["section-card"]):
+        with gr.Group(elem_classes=["main-card"]):
 
             gr.HTML("""
-            <div class="section-title">
+            <div class="section-heading">
                 💡 Ask Your Question
             </div>
             """)
 
             question = gr.Textbox(
                 lines=5,
-                placeholder="What would you like to learn today?\n\nExample: Explain machine learning in simple terms...",
-                label="Your Question",
+                placeholder="Enter your question here...\n\nExample: Explain machine learning in simple terms.",
+                label="Your Question"
             )
 
             gr.HTML("""
-            <div class="section-title" style="margin-top:15px;">
+            <div class="section-heading" style="margin-top: 20px;">
                 🎭 Choose Your Learning Style
             </div>
             """)
@@ -201,7 +232,7 @@ with gr.Blocks(
             persona = gr.Radio(
                 choices=["Friendly", "Academic"],
                 value="Friendly",
-                label="Select AI Personality",
+                label="AI Personality",
                 info="Friendly: Simple and engaging | Academic: Detailed and professional"
             )
 
@@ -215,29 +246,29 @@ with gr.Blocks(
 
                 clear_btn = gr.ClearButton(
                     components=[question],
-                    value="🗑️ Clear",
+                    value="Clear",
                     elem_classes=["clear-btn"],
                     scale=1
                 )
 
         # Response Section
-        with gr.Group(elem_classes=["section-card"]):
+        with gr.Group(elem_classes=["main-card"]):
 
             gr.HTML("""
-            <div class="section-title">
+            <div class="section-heading">
                 📖 Your Learning Response
             </div>
             """)
 
             output = gr.Markdown(
-                value="✨ Your answer will appear here. Ask a question to get started!",
+                value="Your answer will appear here once you ask a question.",
                 elem_classes=["output-box"]
             )
 
         # Footer
         gr.HTML("""
         <div class="footer">
-            Powered by Google Gemini AI | Built with Gradio ❤️
+            Powered by Google Gemini AI | Built with Gradio
         </div>
         """)
 
