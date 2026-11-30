@@ -1,291 +1,201 @@
-
+import os
 import gradio as gr
 from google import genai
 from google.genai import types
-import os
 
-# Gemini API Configuration
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-# AI Personalities
 personalities = {
-    "Friendly": """
-    You are a friendly, enthusiastic, and highly encouraging Study Assistant.
-    Break down complex concepts into simple, beginner-friendly explanations.
-    Use analogies and real-world examples.
-    Always ask a follow-up question to check understanding.
-    """,
-
-    "Academic": """
-    You are a strictly academic, highly detailed, and professional university Professor.
-    Use precise, formal terminology and structured explanations.
-    Break down complex concepts into beginner-friendly explanations.
-    Use relevant examples and analogies.
-    Always ask a follow-up question to check understanding.
-    """
+    "Friendly": """You are a friendly, enthusiastic, and highly encouraging Study Assistant.
+    Your goal is to break down complex concepts into simple, beginner-friendly explanations.
+    Use analogies and real-world examples that beginners can relate to.
+    Always ask a follow-up question to check understanding""",
+    "Academic": """You are a strictly academic, highly detailed, and professional university Professor.
+    Use precise, formal terminology, cite key concepts and structure your response.
+    Your goal is to break down complex concepts into simple, beginner-friendly explanations.
+    Use analogies and real-world examples that beginners can relate to.
+    Always ask a follow-up question to check understanding""",
 }
 
 
-# Study Assistant Function
 def study_assistant(question, persona):
-
     if not question or not question.strip():
-        return "⚠️ Please enter a question before generating an answer."
-
+        return "Type a question above and I'll walk you through it."
     try:
-        system_prompt = personalities[persona]
-
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
+                system_instruction=personalities[persona],
                 temperature=0.4,
-                max_output_tokens=2000
+                max_output_tokens=2000,
             ),
-            contents=question
+            contents=question,
         )
-
-        return response.text or "No response generated. Please try again."
-
+        return response.text
     except Exception as e:
-        return f"Something went wrong: {str(e)}"
+        return f"Something went wrong while getting an answer. Check your API key and connection, then try again.\n\n`{e}`"
 
 
-# Clean and Simple CSS
-custom_css = """
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;500;700&family=Newsreader:opsz,wght@6..72,400;500&display=swap');
 
-.gradio-container {
-    font-family: 'Inter', sans-serif !important;
-    background: #f8fafc !important;
+:root, .gradio-container {
+    --ink: #1c2333;
+    --muted: #7a8296;
+    --accent: #3d5afe;
+    --accent-soft: #e9edff;
+    --paper: #fafbfd;
 }
 
-.main-container {
-    max-width: 900px !important;
-    margin: 0 auto !important;
-    padding: 30px 20px !important;
+body, .gradio-container {
+    background: var(--paper) !important;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif !important;
+    color: var(--ink);
 }
 
-/* Header */
-.header {
-    text-align: center;
-    padding: 30px 10px;
-    margin-bottom: 20px;
+footer { display: none !important; }
+
+#app {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 72px 20px 96px;
 }
 
-.header h1 {
-    font-size: 32px !important;
-    font-weight: 800 !important;
-    color: #172554 !important;
-    margin-bottom: 10px !important;
-}
-
-.header p {
-    color: #64748b !important;
-    font-size: 15px !important;
-    margin: 0 !important;
-}
-
-/* Main section */
-.main-card {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 16px !important;
-    padding: 25px !important;
-    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04) !important;
-    margin-bottom: 20px !important;
-}
-
-/* Section headings */
-.section-heading {
-    color: #1e293b;
-    font-size: 17px;
-    font-weight: 700;
-    margin-bottom: 15px;
-}
-
-/* Input */
-textarea {
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 10px !important;
-    background: #ffffff !important;
-    font-size: 14px !important;
-}
-
-textarea:focus {
-    border-color: #4f46e5 !important;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.10) !important;
-}
-
-/* Radio buttons */
-.gr-radio {
-    gap: 15px !important;
-}
-
-/* Generate button */
-.generate-btn {
-    background: #4f46e5 !important;
-    color: white !important;
+/* strip every box Gradio adds */
+#app .block, #app .form, #app .gr-group, #app .prose,
+#app .wrap, #app .container {
+    background: transparent !important;
     border: none !important;
-    border-radius: 10px !important;
-    min-height: 48px !important;
-    font-size: 15px !important;
-    font-weight: 600 !important;
-    transition: 0.2s ease !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
 }
 
-.generate-btn:hover {
-    background: #4338ca !important;
+#title h1 {
+    font-size: 2.6rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 8px;
+    color: var(--ink);
+}
+#title p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin: 0 0 48px;
 }
 
-/* Clear button */
-.clear-btn {
-    border-radius: 10px !important;
-    min-height: 45px !important;
+/* question: just a line, no box */
+#question textarea {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid #dfe3ec !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: 'Bricolage Grotesque', sans-serif !important;
+    font-size: 1.35rem !important;
+    line-height: 1.5;
+    padding: 8px 0 14px !important;
+    color: var(--ink) !important;
+    transition: border-color .2s;
+}
+#question textarea:focus { border-bottom-color: var(--accent) !important; }
+#question textarea::placeholder { color: #b3b9c8; }
+#question label span, #persona legend, #persona label > span:first-child {
+    display: none !important;
 }
 
-/* Output */
-.output-box {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
-    padding: 18px !important;
-    min-height: 120px !important;
-    line-height: 1.8 !important;
+/* personality: plain text choices, active one underlined in accent */
+#persona { margin: 28px 0 8px; }
+#persona .wrap { gap: 28px !important; display: flex; }
+#persona label {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 0 !important;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--muted);
+    border-bottom: 2px solid transparent !important;
+    transition: color .2s, border-color .2s;
 }
-
-/* Footer */
-.footer {
-    text-align: center;
-    color: #94a3b8;
-    font-size: 12px;
-    padding: 20px 0;
+#persona label span { font-family: 'Bricolage Grotesque', sans-serif !important; }
+#persona label.selected, #persona label:has(input:checked) {
+    color: var(--accent) !important;
+    border-bottom-color: var(--accent) !important;
+    font-weight: 500;
 }
+#persona input[type=radio] { display: none !important; }
 
-/* Labels */
-label {
-    font-weight: 600 !important;
-    color: #334155 !important;
+/* button: a single soft pill */
+#ask {
+    background: var(--accent) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 14px 34px !important;
+    font-family: 'Bricolage Grotesque', sans-serif !important;
+    font-size: 1rem !important;
+    font-weight: 500 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    box-shadow: none !important;
+    margin-top: 24px;
+    transition: transform .15s, background .2s;
 }
+#ask:hover { background: #2f48d9 !important; transform: translateY(-1px); }
+#ask:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
 
-/* Mobile responsive */
+/* answer: open prose, no container */
+#answer {
+    margin-top: 56px;
+    font-family: 'Newsreader', Georgia, serif !important;
+    font-size: 1.2rem;
+    line-height: 1.75;
+    color: var(--ink);
+}
+#answer p, #answer li { font-family: 'Newsreader', Georgia, serif !important; font-size: 1.2rem; }
+#answer h1, #answer h2, #answer h3 {
+    font-family: 'Bricolage Grotesque', sans-serif !important;
+    letter-spacing: -0.02em;
+    margin-top: 1.6em;
+}
+#answer code { background: var(--accent-soft); color: var(--accent); padding: 2px 6px; border-radius: 6px; }
+#answer pre { background: var(--accent-soft) !important; border: none !important; border-radius: 12px; padding: 16px !important; }
+#answer .generating, #answer.pending { border: none !important; }
+
 @media (max-width: 600px) {
-    .main-container {
-        padding: 15px 10px !important;
-    }
-
-    .header h1 {
-        font-size: 25px !important;
-    }
-
-    .main-card {
-        padding: 17px !important;
-    }
+    #app { padding-top: 40px; }
+    #title h1 { font-size: 2rem; }
 }
 """
 
+theme = gr.themes.Base(font=[gr.themes.GoogleFont("Bricolage Grotesque"), "sans-serif"])
 
-# Gradio UI
-with gr.Blocks(
-    theme=gr.themes.Soft(
-        primary_hue="indigo",
-        secondary_hue="slate",
-        neutral_hue="slate"
-    ),
-    css=custom_css,
-    title="Study Assistant AI"
-) as demo:
+with gr.Blocks(css=CSS, theme=theme, title="Study Assistant") as demo:
+    with gr.Column(elem_id="app"):
+        gr.Markdown(
+            "# Study Assistant\nAsk anything you're trying to understand.",
+            elem_id="title",
+        )
+        question = gr.Textbox(
+            lines=2,
+            max_lines=6,
+            placeholder="What would you like to learn today?",
+            show_label=False,
+            container=False,
+            elem_id="question",
+        )
+        persona = gr.Radio(
+            choices=list(personalities.keys()),
+            value="Friendly",
+            show_label=False,
+            container=False,
+            elem_id="persona",
+        )
+        ask = gr.Button("Ask", elem_id="ask")
+        answer = gr.Markdown(elem_id="answer", show_label=False)
 
-    with gr.Column(elem_classes=["main-container"]):
+    ask.click(study_assistant, [question, persona], answer, show_progress="minimal")
+    question.submit(study_assistant, [question, persona], answer, show_progress="minimal")
 
-        # Header
-        gr.HTML("""
-        <div class="header">
-            <h1>🎓 Study Assistant AI</h1>
-            <p>Your personal AI learning companion. Learn smarter and understand better.</p>
-        </div>
-        """)
-
-        # Question Section
-        with gr.Group(elem_classes=["main-card"]):
-
-            gr.HTML("""
-            <div class="section-heading">
-                💡 Ask Your Question
-            </div>
-            """)
-
-            question = gr.Textbox(
-                lines=5,
-                placeholder="Enter your question here...\n\nExample: Explain machine learning in simple terms.",
-                label="Your Question"
-            )
-
-            gr.HTML("""
-            <div class="section-heading" style="margin-top: 20px;">
-                🎭 Choose Your Learning Style
-            </div>
-            """)
-
-            persona = gr.Radio(
-                choices=["Friendly", "Academic"],
-                value="Friendly",
-                label="AI Personality",
-                info="Friendly: Simple and engaging | Academic: Detailed and professional"
-            )
-
-            with gr.Row():
-                generate_btn = gr.Button(
-                    "✨ Generate Answer",
-                    variant="primary",
-                    elem_classes=["generate-btn"],
-                    scale=4
-                )
-
-                clear_btn = gr.ClearButton(
-                    components=[question],
-                    value="Clear",
-                    elem_classes=["clear-btn"],
-                    scale=1
-                )
-
-        # Response Section
-        with gr.Group(elem_classes=["main-card"]):
-
-            gr.HTML("""
-            <div class="section-heading">
-                📖 Your Learning Response
-            </div>
-            """)
-
-            output = gr.Markdown(
-                value="Your answer will appear here once you ask a question.",
-                elem_classes=["output-box"]
-            )
-
-        # Footer
-        gr.HTML("""
-        <div class="footer">
-            Powered by Google Gemini AI | Built with Gradio
-        </div>
-        """)
-
-    # Button Events
-    generate_btn.click(
-        fn=study_assistant,
-        inputs=[question, persona],
-        outputs=output
-    )
-
-    question.submit(
-        fn=study_assistant,
-        inputs=[question, persona],
-        outputs=output
-    )
-
-demo.queue().launch(
-    server_name="0.0.0.0",
-    server_port=int(os.environ.get("PORT", 7860))
-)
+demo.launch(debug=True)
