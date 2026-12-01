@@ -1,43 +1,76 @@
+
 import gradio as gr
 from google import genai
 from google.genai import types
 import os
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# ---------------- GEMINI API CONFIGURATION ----------------
+
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY")
+)
+
+# ---------------- AI PERSONALITIES ----------------
 
 personalities = {
-    "Friendly": """You are a friendly, enthusiastic, and highly encouraging Study Assistant.
-    Your goal is to break down complex concepts into simple, beginner-friendly explanations.
+    "Friendly": """
+    You are a friendly, enthusiastic, and highly encouraging Study Assistant.
+
+    Your goal is to break down complex concepts into simple,
+    beginner-friendly explanations.
+
     Use analogies and real-world examples that beginners can relate to.
-    Always ask a follow-up question to check understanding""",
-    "Academic": """You are a strictly academic, highly detailed, and professional university Professor.
-    Use precise, formal terminology, cite key concepts and structure your response.
-    Your goal is to break down complex concepts into simple, beginner-friendly explanations.
-    Use analogies and real-world examples that beginners can relate to.
-    Always ask a follow-up question to check understanding""",
+
+    Always ask a follow-up question to check understanding.
+    """,
+
+    "Academic": """
+    You are a strictly academic, highly detailed, and professional
+    university Professor.
+
+    Use precise, formal terminology and structure your responses.
+
+    Break down complex concepts into simple, beginner-friendly
+    explanations.
+
+    Use analogies and real-world examples where appropriate.
+
+    Always ask a follow-up question to check understanding.
+    """
 }
 
 
+# ---------------- STUDY ASSISTANT FUNCTION ----------------
+
 def study_assistant(question, persona):
+
     if not question or not question.strip():
         return "Type a question above, then press **Get answer**."
 
     try:
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
+
             config=types.GenerateContentConfig(
                 system_instruction=personalities[persona],
                 temperature=0.4,
                 max_output_tokens=2000,
             ),
+
             contents=question,
         )
-        return response.text
+
+        return response.text or "No response received. Please try again."
+
     except Exception as e:
-        return f"Something went wrong: {e}\n\nCheck your API key and try again."
+        return (
+            f"Something went wrong: {str(e)}\n\n"
+            "Please check your Gemini API key and try again."
+        )
 
 
-# ---------- Look & feel: no boxes, no blue. Ink on warm white, forest green accent ----------
+# ---------------- CUSTOM CSS ----------------
+
 CSS = """
 :root {
     --paper: #FBFAF8;
@@ -60,14 +93,14 @@ body, .gradio-container {
     padding: 64px 24px 96px !important;
 }
 
-/* strip every container, border and shadow */
 .block, .form, .gap, .prose, .panel, .wrap, .container {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
 }
 
-/* heading */
+/* Heading */
+
 #title h1 {
     font-size: 2.6rem;
     font-weight: 400;
@@ -75,21 +108,25 @@ body, .gradio-container {
     margin: 0 0 6px;
     color: var(--ink);
 }
+
 #title p {
     color: var(--muted);
     font-size: 1.05rem;
     margin: 0 0 48px;
 }
 
-/* labels */
-label > span, .block-label, label span[data-testid="block-info"] {
+/* Labels */
+
+label > span, .block-label,
+label span[data-testid="block-info"] {
     color: var(--muted) !important;
     font-family: system-ui, sans-serif !important;
     font-size: 0.85rem !important;
     background: transparent !important;
 }
 
-/* question input: just a line underneath */
+/* Question Input */
+
 #question textarea {
     background: transparent !important;
     border: none !important;
@@ -103,14 +140,24 @@ label > span, .block-label, label span[data-testid="block-info"] {
     padding: 10px 0 !important;
     transition: border-color .2s;
 }
+
 #question textarea:focus {
     border-bottom-color: var(--accent) !important;
     outline: none !important;
 }
-#question textarea::placeholder { color: #B3BAB5; }
 
-/* personality: plain words, selected one is underlined */
-#persona .wrap { display: flex; gap: 28px; padding: 0 !important; }
+#question textarea::placeholder {
+    color: #B3BAB5;
+}
+
+/* Personality Selection */
+
+#persona .wrap {
+    display: flex;
+    gap: 28px;
+    padding: 0 !important;
+}
+
 #persona label {
     background: transparent !important;
     border: none !important;
@@ -123,14 +170,23 @@ label > span, .block-label, label span[data-testid="block-info"] {
     border-bottom: 2px solid transparent !important;
     border-radius: 0 !important;
 }
-#persona label span { color: inherit !important; font-size: inherit !important; }
+
+#persona label span {
+    color: inherit !important;
+    font-size: inherit !important;
+}
+
 #persona label.selected {
     color: var(--accent) !important;
     border-bottom: 2px solid var(--accent) !important;
 }
-#persona input[type="radio"] { display: none !important; }
 
-/* button */
+#persona input[type="radio"] {
+    display: none !important;
+}
+
+/* Button */
+
 #go {
     background: var(--accent) !important;
     color: #FFFFFF !important;
@@ -145,9 +201,13 @@ label > span, .block-label, label span[data-testid="block-info"] {
     min-width: 0 !important;
     transition: background .2s;
 }
-#go:hover { background: var(--accent-dark) !important; }
 
-/* answer: flowing text on the page */
+#go:hover {
+    background: var(--accent-dark) !important;
+}
+
+/* Answer Section */
+
 #answer {
     margin-top: 40px;
     font-size: 1.1rem;
@@ -155,27 +215,50 @@ label > span, .block-label, label span[data-testid="block-info"] {
     color: var(--ink);
     min-height: 60px;
 }
-#answer p, #answer li { max-width: 62ch; }
-#answer h1, #answer h2, #answer h3 { font-weight: 500; color: var(--accent-dark); }
+
+#answer p, #answer li {
+    max-width: 62ch;
+}
+
+#answer h1, #answer h2, #answer h3 {
+    font-weight: 500;
+    color: var(--accent-dark);
+}
+
 #answer code {
     background: #EEF1EC !important;
     border: none !important;
     border-radius: 4px;
     padding: 1px 5px;
 }
-#answer pre { background: #EEF1EC !important; border: none !important; border-radius: 8px; }
 
-footer { display: none !important; }
+#answer pre {
+    background: #EEF1EC !important;
+    border: none !important;
+    border-radius: 8px;
+}
+
+footer {
+    display: none !important;
+}
 """
+
+
+# ---------------- GRADIO THEME ----------------
 
 theme = gr.themes.Base(
     primary_hue=gr.themes.colors.emerald,
     neutral_hue=gr.themes.colors.stone,
 )
 
-with gr.Blocks(css=CSS, theme=theme, title="Study Assistant") as demo:
+
+# ---------------- GRADIO APPLICATION ----------------
+
+with gr.Blocks(title="Study Assistant") as demo:
+
     gr.Markdown(
-        "# Study Assistant\nAsk anything. Pick how you want it explained.",
+        "# Study Assistant\n"
+        "Ask anything. Pick how you want it explained.",
         elem_id="title",
     )
 
@@ -193,10 +276,31 @@ with gr.Blocks(css=CSS, theme=theme, title="Study Assistant") as demo:
         elem_id="persona",
     )
 
-    go = gr.Button("Get answer", elem_id="go")
+    go = gr.Button(
+        "Get answer",
+        elem_id="go",
+    )
 
-    answer = gr.Markdown(elem_id="answer")
+    answer = gr.Markdown(
+        elem_id="answer",
+    )
 
-    go.click(study_assistant, inputs=[question, persona], outputs=answer, show_progress="minimal")
+    go.click(
+        fn=study_assistant,
+        inputs=[question, persona],
+        outputs=answer,
+        show_progress="minimal",
+    )
 
-demo.launch(debug=True)
+
+# ---------------- LAUNCH APPLICATION ----------------
+
+if __name__ == "__main__":
+
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", 7860)),
+        theme=theme,
+        css=CSS,
+        debug=True,
+    )
